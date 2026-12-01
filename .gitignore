@@ -1,4 +1,9 @@
+# Local build artifacts and runtime state
+/bin/
+/dist/
+/certs/
 /.idea/
+/.vscode/
 
 # Binaries for programs and plugins
 *.exe
@@ -7,11 +12,7 @@
 *.so
 *.dylib
 
-# Test binary, built with `go test -c`
+# Test binary and profiling/coverage outputs
 *.test
-
-# Output of the go coverage tool, specifically when used with LiteIDE
 *.out
-
-# Dependency directories (remove the comment below to include it)
-# vendor/
+*.prof

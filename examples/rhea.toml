@@ -1,0 +1,77 @@
+# rhea example configuration
+# Docs: https://github.com/MikaelBrenner/rhea
+
+[server]
+listen = ":8080"
+shutdown_timeout = "15s"
+read_header_timeout = "10s"
+idle_timeout = "120s"
+upstream_timeout = "30s"
+
+[server.tls]
+enabled = false
+# Option A: Static TLS certificates (hot-reloaded on SIGHUP / POST /reload)
+cert_file = ""
+key_file = ""
+# Option B: Automatic HTTPS via Let's Encrypt / ACME
+# acme_domains = ["api.example.com"]
+# acme_email = "ops@example.com"
+# acme_cache_dir = "/var/lib/rhea/certs"
+# acme_http_listen = ":80"
+
+[admin]
+# Bind to localhost or a private management interface.
+listen = "127.0.0.1:9091"
+# Optional bearer token; can also be supplied via the RHEA_ADMIN_TOKEN env var.
+bearer_token = ""
+
+[cache]
+max_memory = "256MB"
+max_body_size = "10MB"
+shards = 64
+reap_interval = "30s"
+
+[logging]
+level = "info"   # debug | info | warn | error
+format = "text"  # text | json
+
+[reload]
+# SIGHUP and POST /reload always work; enable watch_file for automatic reload on save.
+watch_file = true
+
+# Multiple upstreams can be matched by host and/or path_prefix.
+# Caching is strictly opt-in per route; all other traffic is transparently proxied.
+[[upstreams]]
+name = "api"
+target = "http://localhost:10200"
+path_prefix = "/"
+
+  [[upstreams.routes]]
+  path = "/api/catalog/*"
+  ttl = "30s"
+  stale_ttl = "120s"
+  max_entries = 5000
+  exclude = [
+    "/api/catalog/live/*",
+    "/api/catalog/*/inventory",
+  ]
+  ignore_query_params = ["utm_*", "fbclid"]
+  vary_headers = ["Accept-Language"]
+
+  [[upstreams.routes]]
+  path = "/api/catalog/live/featured"
+  ttl = "10s"
+  stale_ttl = "30s"
+  max_entries = 10
+
+  [[upstreams.routes]]
+  path = "/api/public/config"
+  ttl = "5m"
+  stale_ttl = "30m"
+  max_entries = 10
+  # Override safe defaults only when explicitly desired:
+  # ignore_upstream_cache_control = false
+  # allow_with_auth = false
+  # allow_with_cookies = false
+  # cacheable_statuses = [200]
+  # cache_headers = true

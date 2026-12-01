@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test & Race
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Unit & Integration Tests (with Race Detector)
+        run: |
+          go test -v -race -count=1 ./...
+          go test -race -count=1 -coverprofile=coverage.out ./cmd/... ./internal/...
+
+      - name: Microbenchmark Smoke Check
+        run: go test -run=^$ -bench=. -benchtime=200ms -benchmem ./internal/...
+
+      - name: Build Binary & Validate Example Config
+        run: |
+          go build -trimpath -o bin/rhea ./cmd/rhea
+          ./bin/rhea -version
+          ./bin/rhea -config examples/rhea.toml -validate
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: golangci/golangci-lint-action@v7
+        with:
+          version: latest
+
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build rhea image
+        run: docker build -t rhea:ci .
+
+      - name: Build demo-backend image
+        run: docker build -f examples/demo-backend/Dockerfile -t rhea-demo-backend:ci .
