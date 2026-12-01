@@ -1,0 +1,44 @@
+# Docker Compose configuration for rhea + demo-backend.
+# Host exposure of the admin port is restricted to 127.0.0.1:9091 in docker-compose.yml.
+
+[server]
+listen = ":8080"
+shutdown_timeout = "15s"
+
+[admin]
+listen = ":9091"
+
+[cache]
+max_memory = "256MB"
+max_body_size = "10MB"
+shards = 64
+
+[logging]
+level = "info"
+format = "text"
+
+[reload]
+watch_file = true
+
+[[upstreams]]
+name = "demo-api"
+target = "http://demo-backend:10200"
+path_prefix = "/"
+
+  [[upstreams.routes]]
+  path = "/api/catalog/*"
+  ttl = "30s"
+  stale_ttl = "120s"
+  max_entries = 5000
+  exclude = [
+    "/api/catalog/live/*",
+    "/api/catalog/*/inventory",
+  ]
+  ignore_query_params = ["utm_*", "fbclid"]
+  vary_headers = ["Accept-Language"]
+
+  [[upstreams.routes]]
+  path = "/api/catalog/live/featured"
+  ttl = "10s"
+  stale_ttl = "30s"
+  max_entries = 10

@@ -1,0 +1,26 @@
+services:
+  demo-backend:
+    build:
+      context: .
+      dockerfile: examples/demo-backend/Dockerfile
+      args:
+        GO_IMAGE: "${GO_IMAGE:-golang:1.26-alpine}"
+    expose:
+      - "10200"
+
+  rhea:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GO_IMAGE: "${GO_IMAGE:-golang:1.26-alpine}"
+    depends_on:
+      - demo-backend
+    ports:
+      - "8080:8080"
+      - "127.0.0.1:9091:9091"
+    environment:
+      RHEA_ADMIN_TOKEN: "${RHEA_ADMIN_TOKEN:-}"
+    volumes:
+      - ./examples/docker-rhea.toml:/etc/rhea/rhea.toml:ro
+    command: ["-config", "/etc/rhea/rhea.toml"]

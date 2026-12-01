@@ -1,8 +1,16 @@
-module rhea
+module github.com/MikaelBrenner/rhea
 
-go 1.15
+go 1.26.0
 
 require (
-	github.com/JeremyLoy/config v1.3.0 // indirect
-	github.com/gin-gonic/gin v1.6.3
+	github.com/BurntSushi/toml v1.6.0
+	github.com/fsnotify/fsnotify v1.10.1
+	golang.org/x/crypto v0.59.0
+	golang.org/x/sync v0.25.0
+)
+
+require (
+	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )
